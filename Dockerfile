@@ -1,4 +1,4 @@
-FROM python:3.13-alpine3.20 AS builder
+FROM cgr.dev/chainguard/wolfi-base:latest AS builder
 
 ENV PYTHONUNBUFFERED=1
 ENV PYTHONDONTWRITEBYTECODE=1
@@ -7,17 +7,16 @@ WORKDIR /work
 ADD requirements.txt /work
 
 RUN set -eux \
-  && pip install virtualenv \
-  && virtualenv /opt/virtualenv \
+  && apk add --no-cache python-3.14 py3.14-pip py3.14-virtualenv \
+  && python3.14 -m virtualenv /opt/virtualenv \
   && /opt/virtualenv/bin/pip install -r requirements.txt
 
-FROM python:3.13-alpine3.20
+FROM cgr.dev/chainguard/wolfi-base:latest
 
 ENV PYTHONUNBUFFERED=1
 ENV PYTHONDONTWRITEBYTECODE=1
 
-RUN set -eux \
-    && apk --no-cache upgrade
+RUN apk add --no-cache python-3.14
 
 ADD piaware_exporter /opt/piaware-exporter
 COPY --from=builder /opt/virtualenv /opt/virtualenv
